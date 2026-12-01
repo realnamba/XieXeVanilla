@@ -1,0 +1,64 @@
+====================================================================
+RINGKASAN 3 PROMPT PENGEMBANGAN APLIKASI "XIE XE HAT" (VERSI VANILLA)
+====================================================================
+
+1. PROMPT 1: INTEGRASI DATABASE MYSQL INFINITYFREE (PHP NATIVE API)
+--------------------------------------------------------------------
+Tujuan:
+Menghubungkan frontend Vanilla JavaScript (app.js) dengan database MySQL
+pada shared hosting InfinityFree (yang tidak mendukung Node.js backend).
+
+Poin Utama:
+- Membuat penghubung database PDO MySQL di `koneksi.php` menggunakan
+  kredensial hosting InfinityFree.
+- Membuat REST API sederhana di `api.php` untuk menangani inisialisasi
+  tabel otomatis (users, scores, umkm, employees) dan operasi CRUD.
+- Menyesuaikan `app.js` agar melakukan sinkronisasi data dari client
+  ke `api.php` melalui `fetch()`.
+
+
+2. PROMPT 2: SINKRONISASI DINAMIS END-TO-END & OUTBOUND WEBHOOK N8N
+--------------------------------------------------------------------
+Tujuan:
+Menghapus seluruh data statis/hardcoded di halaman aplikasi dan
+menghubungkan akumulasi kuesioner per akun secara real-time, serta
+mengirimkan laporan otomatis ke n8n.
+
+Poin Utama:
+- Membangun state terpusat multi-akun di `js/app.js` (LocalStorage +
+  sinkronisasi `api.php`) termasuk autentikasi dan profil sidebar.
+- Menghitung skor 6 dimensi HSE (Demands, Control, Manager Support,
+  Peer Support, Relationships, Role Clarity) secara dinamis dari
+  akumulasi pengisian kuesioner karyawan.
+- Merender seluruh metrik, prioritas perbaikan, faktor unggulan, dan
+  roadmap 30 hari secara dinamis di `dashboard.html`, `enam-faktor.html`,
+  `rekomendasi.html`, `manajemen-umkm.html`, dan `manajemen-karyawan.html`.
+- Mengimplementasikan Outbound Webhook ke n8n berisi payload lengkap
+  (data UMKM, pemilik akun, skor total, dan rincian 6 faktor) disertai
+  notifikasi UI toast.
+
+
+3. PROMPT 3: AUDIT KEAMANAN & SECURITY HARDENING
+--------------------------------------------------------------------
+Tujuan:
+Menutup celah keamanan pada arsitektur Vanilla HTML/JS + PHP/MySQL +
+n8n Webhook (via Cloudflare Tunnel) untuk domain `https://xiexehat.page.gd`.
+
+Poin Utama:
+- Proteksi Endpoint Webhook & Anti-Spam:
+  Membuat relay server-side `webhook-proxy.php` (PHP cURL) agar URL
+  asli n8n tidak terekspos di browser, dilengkapi validasi Origin/CORS
+  ketat, tanda tangan `HMAC-SHA256` (`X-XXH-Signature` &
+  `X-XXH-Timestamp`), serta rate-limiting (cooldown 60 detik di client
+  dan tabel `rate_limits` di MySQL).
+- Keamanan Akun, IDOR & XSS:
+  Mengamankan `api.php` dengan PDO Prepared Statements, `password_hash()`
+  / `password_verify()`, pembatasan akses data berdasarkan `owner_email`
+  (anti-IDOR), serta mengganti `innerHTML` mentah di `dashboard.html`,
+  `rekomendasi.html`, `manajemen-umkm.html`, `manajemen-karyawan.html`,
+  dan `UI.showToast()` menjadi `textContent` / `UI.escapeHTML()`.
+- Validasi Payload Sebelum Email:
+  Memvalidasi format email, rentang skor (0-100), dan whitelist field
+  di `webhook-proxy.php` serta aturan filter (Header Auth + If Node +
+  Set Node) di workflow n8n.
+
